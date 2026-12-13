@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Python SDK for managing OCR cores and calling them from applications and MCP servers"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["eke-ocr-local @ git+https://github.com/vantoan2905/EKE-Lib-local.git@1b21c0f905307c002e52ef893073fee50bf4af49"]
+dependencies = ["eke-ocr-local @ git+https://github.com/vantoan2905/EKE-Lib-local.git@a32a1a60dd5b8d204aec45ad1823e39d9a183d68"]
 
 [project.scripts]
 eke-sdk = "eke_sdk.cli:main"
