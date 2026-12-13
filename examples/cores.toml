@@ -1,0 +1,22 @@
+# Example OCR core configuration for CoreManager.from_toml() and `eke-sdk --config`.
+# Every key in a core table except `kind` and `enabled` is passed to the core's factory.
+
+default = "tesseract-vi"
+# Order to try when the requested core fails. Leave empty to disable fallback.
+fallback = ["tesseract-vi", "paddle-cpu"]
+
+[cores.tesseract-vi]
+kind = "tesseract"
+language = "vie+eng"
+timeout = 60
+
+[cores.paddle-cpu]
+kind = "paddleocr"
+language = "vi"
+device = "cpu"
+
+[cores.paddle-gpu]
+kind = "paddleocr"
+language = "vi"
+device = "gpu:0"
+enabled = false
