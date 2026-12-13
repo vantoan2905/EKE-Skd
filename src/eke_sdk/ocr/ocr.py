@@ -1,22 +1,12 @@
-"""Single-core OCR facade, and conversion of results for transport."""
-import json
-from dataclasses import dataclass
+"""Single-core OCR facade over CoreManager."""
 from pathlib import Path
 from typing import Any
 
 from eke_ocr_local import OCRProvider, OCRResult
 
-from .manager import CoreManager
-from .registry import CoreRegistry
-
-
-@dataclass(frozen=True)
-class OCRConfig:
-    """``provider`` is a registered core kind, e.g. ``tesseract`` or ``paddleocr``."""
-
-    provider: str = "tesseract"
-    language: str | None = None
-    device: str = "cpu"
+from ..manager import CoreManager
+from ..registry import CoreRegistry
+from .ocr_config import OCRConfig
 
 
 class OCR:
@@ -58,19 +48,3 @@ class OCR:
 
     def __exit__(self, *exc_info: object) -> None:
         self.close()
-
-
-def result_to_dict(result: OCRResult) -> dict[str, Any]:
-    """Convert an OCR result to a JSON-compatible structure for transport."""
-    payload = {
-        "provider": result.provider,
-        "text": result.text,
-        "regions": [
-            {"text": region.text, "confidence": region.confidence,
-             "polygon": [[x, y] for x, y in region.polygon]}
-            for region in result.regions
-        ],
-        "metadata": dict(result.metadata),
-    }
-    json.dumps(payload, allow_nan=False)
-    return payload

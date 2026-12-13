@@ -10,10 +10,13 @@ kind = "tesseract"
 language = "vie+eng"
 timeout = 60
 
+# PaddlePaddle 3.x fails on CPU with oneDNN enabled; see README "PaddleOCR notes".
+# PaddleOCR models do not contain every Vietnamese letter; prefer Tesseract `vie` for Vietnamese.
 [cores.paddle-cpu]
 kind = "paddleocr"
 language = "vi"
 device = "cpu"
+enable_mkldnn = false
 
 [cores.paddle-gpu]
 kind = "paddleocr"
