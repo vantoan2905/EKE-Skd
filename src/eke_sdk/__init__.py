@@ -1,8 +1,21 @@
 """Python SDK for managing OCR cores and calling them from applications and MCP servers."""
-from eke_ocr_local import InvalidImageError, OCRError, OCRProvider, OCRResult, ProviderUnavailableError, TextRegion
+from eke_ocr_local import (
+    InvalidImageError,
+    OCRError,
+    OCRProvider,
+    OCRResult,
+    ProviderUnavailableError,
+    TextRegion,
+)
 
 from .config import ConfigError, CoreSpec, ManagerConfig
-from .manager import AllCoresFailedError, CoreManager, CoreNotFoundError, CoreStatus, HealthReport
+from .manager import (
+    AllCoresFailedError,
+    CoreManager,
+    CoreNotFoundError,
+    CoreStatus,
+    HealthReport,
+)
 from .ocr import OCR, OCRConfig, result_to_dict
 from .registry import CoreKind, CoreRegistry, UnknownProviderError, default_registry
 

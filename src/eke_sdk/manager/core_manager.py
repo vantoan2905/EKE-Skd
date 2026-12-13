@@ -2,64 +2,24 @@
 import asyncio
 import time
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
 from pathlib import Path
-from threading import Lock, RLock
-from typing import Any, Literal
+from threading import RLock
+from typing import Any
 
-from eke_ocr_local import InvalidImageError, OCRError, OCRProvider, OCRResult, ProviderUnavailableError
+from eke_ocr_local import (
+    InvalidImageError,
+    OCRProvider,
+    OCRResult,
+    ProviderUnavailableError,
+)
 
-from .config import ConfigError, CoreSpec, ManagerConfig
-from .registry import CoreRegistry, default_registry
-
-State = Literal["idle", "ready", "unavailable", "failed", "disabled"]
-
-
-class CoreNotFoundError(KeyError):
-    """No core with this name is managed."""
-
-
-class AllCoresFailedError(OCRError):
-    """Every core in the routing chain failed; ``errors`` maps core name to its error."""
-
-    def __init__(self, errors: Mapping[str, BaseException]):
-        self.errors = dict(errors)
-        detail = "; ".join(f"{name}: {error}" for name, error in self.errors.items())
-        super().__init__(f"All OCR cores failed ({detail})")
-
-
-@dataclass(frozen=True)
-class CoreStatus:
-    name: str
-    kind: str
-    state: State
-    calls: int
-    failures: int
-    average_seconds: float | None
-    last_error: str | None
-
-
-@dataclass(frozen=True)
-class HealthReport:
-    name: str
-    kind: str
-    available: bool
-    detail: str | None = None
-
-
-class _Core:
-    """One managed core. ``lock`` serializes calls because OCR engines may not be thread-safe."""
-
-    def __init__(self, spec: CoreSpec, provider: OCRProvider | None = None):
-        self.spec = spec
-        self.provider = provider
-        self.injected = provider is not None
-        self.lock = Lock()
-        self.calls = 0
-        self.failures = 0
-        self.seconds = 0.0
-        self.last_error: str | None = None
-        self.state: State = "ready" if provider is not None else ("idle" if spec.enabled else "disabled")
+from ..config import ConfigError, CoreSpec, ManagerConfig
+from ..registry import CoreRegistry, default_registry
+from ._core import _Core
+from .all_cores_failed_error import AllCoresFailedError
+from .core_not_found_error import CoreNotFoundError
+from .core_status import CoreStatus
+from .health_report import HealthReport
 
 
 class CoreManager:

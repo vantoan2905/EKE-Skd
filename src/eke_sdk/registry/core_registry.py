@@ -1,63 +1,16 @@
-"""Registry of OCR core kinds: how to build a provider and how to check its runtime."""
-import importlib.util
-import shutil
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+"""Thread-safe registry of OCR core kinds, extensible through entry points."""
+from collections.abc import Mapping
 from importlib.metadata import entry_points
 from threading import Lock
 from typing import Any
 
-from eke_ocr_local import OCRProvider, ProviderUnavailableError
+from eke_ocr_local import OCRProvider
+
+from .builtins import BUILTIN_KINDS
+from .core_kind import CoreKind
+from .unknown_provider_error import UnknownProviderError
 
 ENTRY_POINT_GROUP = "eke_sdk.cores"
-
-Factory = Callable[..., OCRProvider]
-Check = Callable[[Mapping[str, Any]], None]
-
-
-class UnknownProviderError(ValueError):
-    """The requested OCR core kind is not registered."""
-
-
-@dataclass(frozen=True)
-class CoreKind:
-    """A registered kind of OCR core.
-
-    ``factory(**options)`` builds a provider. ``check(options)`` raises
-    ``ProviderUnavailableError`` when the runtime is missing; it must be cheap and
-    must not load models.
-    """
-
-    name: str
-    factory: Factory
-    check: Check | None = None
-    description: str = ""
-
-
-def _tesseract(**options: Any) -> OCRProvider:
-    from eke_ocr_local.tesseract import TesseractProvider
-    device = options.pop("device", "cpu")
-    if device != "cpu":
-        raise ValueError("Tesseract supports only the cpu device")
-    options.setdefault("language", "eng")
-    return TesseractProvider(**options)
-
-
-def _check_tesseract(options: Mapping[str, Any]) -> None:
-    executable = options.get("executable", "tesseract")
-    if shutil.which(executable) is None:
-        raise ProviderUnavailableError(f"Tesseract executable was not found: {executable}")
-
-
-def _paddle(**options: Any) -> OCRProvider:
-    from eke_ocr_local.paddle import PaddleOCRProvider
-    options.setdefault("language", "en")
-    return PaddleOCRProvider(**options)
-
-
-def _check_paddle(options: Mapping[str, Any]) -> None:
-    if importlib.util.find_spec("paddleocr") is None:
-        raise ProviderUnavailableError("Install eke-ocr-local[paddle] to use PaddleOCR")
 
 
 class CoreRegistry:
@@ -72,8 +25,8 @@ class CoreRegistry:
         self._lock = Lock()
         self._entry_points_pending = load_entry_points
         if builtins:
-            self.register(CoreKind("tesseract", _tesseract, _check_tesseract, "Tesseract CLI (CPU)"))
-            self.register(CoreKind("paddleocr", _paddle, _check_paddle, "PaddleOCR 3.x"))
+            for kind in BUILTIN_KINDS:
+                self.register(kind)
 
     def register(self, kind: CoreKind, *, replace: bool = False) -> None:
         with self._lock:
@@ -120,6 +73,3 @@ class CoreRegistry:
                 raise TypeError(f"Entry point {point.name!r} must be a CoreKind")
             with self._lock:
                 self._kinds.setdefault(kind.name, kind)
-
-
-default_registry = CoreRegistry()
