@@ -31,7 +31,7 @@ print(result.text)
 payload = result_to_dict(result)
 ```
 
-Install the Tesseract executable and the requested language data separately. For PaddleOCR, install the optional runtime using `python -m pip install 'eke-ocr-local[paddle] @ git+https://github.com/vantoan2905/EKE-Lib-local.git@1b21c0f905307c002e52ef893073fee50bf4af49'` and configure `OCRConfig(provider="paddleocr", language="en", device="cpu")`. PaddleOCR may download model files unless local models have been provisioned in advance. Custom providers can be passed as `OCR(provider=my_provider)` if they implement `recognize(image)` and return `OCRResult`. `OCR` is a single-core `CoreManager` without fallback; use `CoreManager` directly for several cores.
+Install the Tesseract executable and the requested language data separately. For PaddleOCR, install the optional runtime using `python -m pip install 'eke-ocr-local[paddle] @ git+https://github.com/vantoan2905/EKE-Lib-local.git@1b21c0f905307c002e52ef893073fee50bf4af49'` and configure `OCRConfig(provider="paddleocr", language="en", device="cpu")`. `OCRConfig` passes only language and device, so it cannot disable oneDNN, which PaddlePaddle 3.x needs on CPU: configure such a core through `CoreManager` with `enable_mkldnn = false` instead (see [PaddleOCR notes](#paddleocr-notes)). PaddleOCR may download model files unless local models have been provisioned in advance. Custom providers can be passed as `OCR(provider=my_provider)` if they implement `recognize(image)` and return `OCRResult`. `OCR` is a single-core `CoreManager` without fallback; use `CoreManager` directly for several cores.
 
 `result_to_dict()` returns provider, text, regions with confidence and polygon coordinates, and metadata. Metadata must contain JSON-serializable values. Provider errors propagate to the caller. Concurrent calls to one core are serialized; `recognize_async()` runs blocking work in a thread so an async handler need not block its event loop. Cancelling the async wait does not stop OCR already running in that thread.
 
@@ -51,6 +51,7 @@ language = "vie+eng"
 kind = "paddleocr"
 language = "vi"
 device = "cpu"
+enable_mkldnn = false
 ```
 
 ```python
@@ -90,6 +91,14 @@ A separate package can add a kind without changing this SDK by declaring an entr
 [project.entry-points."eke_sdk.cores"]
 my-onnx = "my_package.ocr:MY_ONNX_KIND"
 ```
+
+### PaddleOCR notes
+
+Tested with PaddleOCR 3.x and PaddlePaddle 3.x on CPU, through `CoreManager`:
+
+- **CPU needs `enable_mkldnn = false`.** With the default oneDNN backend, recognition fails with `NotImplementedError: ... ConvertPirAttribute2RuntimeAttribute not support ...`; the SDK reports it as `PaddleOCR recognition failed`, and the original error is in the exception's `__cause__`. The option is passed to PaddleOCR unchanged.
+- **Vietnamese letters with two diacritics are not recognized.** The character sets of `PP-OCRv6_medium_rec` (the default for `language = "vi"`) and `latin_PP-OCRv5_mobile_rec` (`ocr_version = "PP-OCRv5"`) contain ă, â, đ, ê, ô, ơ and ư but not letters such as ễ, ổ, ộ, ệ or ữ. Those letters are dropped: "Nguyễn" is read as "Nguyn" and "Tổng cộng" as "Tng cng". Confidence stays high, so the error is not visible in the scores. Use Tesseract with the `vie` language data, or register a core kind for a Vietnamese recognition model.
+- On first use PaddleOCR downloads models to `~/.paddlex/official_models/` and checks connectivity to its model hosts; set `PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True` to skip the check once models are present. On CPU, one small page took about 5 seconds after the models were loaded. Setting `use_doc_orientation_classify`, `use_doc_unwarping` and `use_textline_orientation` to `false` skips preprocessing models that flat scans do not need.
 
 ### Command line
 
