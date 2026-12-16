@@ -1,0 +1,25 @@
+# Example OCR core configuration for CoreManager.from_toml() and `eke-sdk --config`.
+# Every key in a core table except `kind` and `enabled` is passed to the core's factory.
+
+default = "tesseract-vi"
+# Order to try when the requested core fails. Leave empty to disable fallback.
+fallback = ["tesseract-vi", "paddle-cpu"]
+
+[cores.tesseract-vi]
+kind = "tesseract"
+language = "vie+eng"
+timeout = 60
+
+# PaddlePaddle 3.x fails on CPU with oneDNN enabled; see README "PaddleOCR notes".
+# PaddleOCR models do not contain every Vietnamese letter; prefer Tesseract `vie` for Vietnamese.
+[cores.paddle-cpu]
+kind = "paddleocr"
+language = "vi"
+device = "cpu"
+enable_mkldnn = false
+
+[cores.paddle-gpu]
+kind = "paddleocr"
+language = "vi"
+device = "gpu:0"
+enabled = false
