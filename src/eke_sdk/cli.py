@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
                 payload = {"result": result_to_dict(result), "cores": [asdict(s) for s in manager.status()]}
                 print(json.dumps(payload, ensure_ascii=False, indent=2))
             else:
-                print(result.text)
+                print(result.md)
             return 0
     except (ConfigError, OCRError, KeyError, OSError) as exc:
         print(f"eke-sdk: {exc}", file=sys.stderr)

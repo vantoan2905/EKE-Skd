@@ -2,10 +2,13 @@
 from eke_ocr_core import (
     InvalidImageError,
     OCRError,
+    OCRMode,
+    OCRModeCatalog,
     OCRProvider,
     OCRResult,
     ProviderUnavailableError,
     TextRegion,
+    get_ocr_modes,
 )
 
 from .config import ConfigError, CoreSpec, ManagerConfig
@@ -22,6 +25,6 @@ from .registry import CoreKind, CoreRegistry, UnknownProviderError, default_regi
 __all__ = [
     "AllCoresFailedError", "ConfigError", "CoreKind", "CoreManager", "CoreNotFoundError", "CoreRegistry",
     "CoreSpec", "CoreStatus", "HealthReport", "InvalidImageError", "ManagerConfig", "OCR", "OCRConfig",
-    "OCRError", "OCRProvider", "OCRResult", "ProviderUnavailableError", "TextRegion", "UnknownProviderError",
-    "default_registry", "result_to_dict",
+    "OCRError", "OCRMode", "OCRModeCatalog", "OCRProvider", "OCRResult", "ProviderUnavailableError",
+    "TextRegion", "UnknownProviderError", "default_registry", "get_ocr_modes", "result_to_dict",
 ]

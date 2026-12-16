@@ -20,7 +20,7 @@ class FakeProvider:
 def test_injected_provider_and_serialization():
     payload = result_to_dict(OCR(provider=FakeProvider()).recognize("test.png"))
     assert json.loads(json.dumps(payload)) == {
-        "provider": "fake", "text": "test.png", "metadata": {"language": "en"},
+        "provider": "fake", "text": "test.png", "markdown": "test.png", "metadata": {"language": "en"},
         "regions": [{"text": "test.png", "confidence": 0.8, "polygon": [[1, 2], [3, 4]]}],
     }
 

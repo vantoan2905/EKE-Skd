@@ -34,4 +34,5 @@ def _check_paddle(options: Mapping[str, Any]) -> None:
 BUILTIN_KINDS = (
     CoreKind("tesseract", partial(create_core, "tesseract"), _check_tesseract, "Tesseract CLI (CPU)"),
     CoreKind("paddleocr", partial(create_core, "paddleocr"), _check_paddle, "PaddleOCR 3.x"),
+    CoreKind("marker", partial(create_core, "marker"), description="Marker PDF"),
 )

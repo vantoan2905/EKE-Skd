@@ -181,7 +181,7 @@ async def test_same_core_serialized_different_cores_parallel():
 
 def test_builtin_kinds_and_tesseract_check():
     reg = CoreRegistry(load_entry_points=False)
-    assert reg.names() == ["paddleocr", "tesseract"]
+    assert reg.names() == ["marker", "paddleocr", "tesseract"]
     with pytest.raises(ProviderUnavailableError):
         reg.check("tesseract", {"executable": "/nonexistent/tesseract"})
     with pytest.raises(ValueError, match="cpu"):
