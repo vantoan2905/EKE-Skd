@@ -4,13 +4,13 @@ version = "0.1.0"
 description = "Python OCR SDK for applications and MCP servers"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["eke-ocr-local @ git+https://github.com/vantoan2905/EKE-Lib-local.git@1b21c0f905307c002e52ef893073fee50bf4af49"]
+dependencies = ["eke-ocr-core>=0.1,<0.2"]
 
 [dependency-groups]
 dev = ["mcp>=1.30,<2", "pytest>=8,<10", "pytest-asyncio>=0.24,<2"]
 
 [tool.uv.sources]
-eke-ocr-local = { path = "../EKE-Lib-local", editable = true }
+eke-ocr-core = { path = "../EKE-Core", editable = true }
 
 [build-system]
 requires = ["hatchling>=1.26"]
@@ -23,6 +23,3 @@ packages = ["src/eke_sdk"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
-
-[tool.hatch.metadata]
-allow-direct-references = true
