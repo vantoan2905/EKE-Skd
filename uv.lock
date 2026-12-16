@@ -442,11 +442,14 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "marker-pdf", specifier = ">=2.2.1" },
+    { name = "mineru", extras = ["torch"], marker = "extra == 'mineru-gpu'", specifier = ">=4.0.12,<5" },
     { name = "paddleocr", marker = "extra == 'paddle'", specifier = ">=3,<4" },
     { name = "paddlepaddle", marker = "extra == 'paddle'", specifier = ">=3,<4" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8,<10" },
+    { name = "torch", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'mineru-gpu'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "eke-ocr-local", extra = "mineru-gpu" } },
+    { name = "torchvision", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'mineru-gpu'", specifier = "==0.26.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "eke-ocr-local", extra = "mineru-gpu" } },
 ]
-provides-extras = ["paddle", "test"]
+provides-extras = ["mineru-gpu", "paddle", "test"]
 
 [[package]]
 name = "eke-sdk"
